@@ -1,0 +1,761 @@
+{
+ "stage": "2e-v2",
+ "naming": ".L/.R = character left (+x, viewer right) / character right (-x, viewer left); recipes written viewer-side and mapped",
+ "keys": {
+  "F_browRaise": {
+   "t22": 0.95,
+   "t23": 0.95,
+   "t66": 0.55,
+   "t67": 0.55
+  },
+  "F_browRaise_L": {
+   "t22": 0.95,
+   "t66": 0.6
+  },
+  "F_browRaise_R": {
+   "t23": 0.95,
+   "t67": 0.6
+  },
+  "F_browOuterUp_L": {
+   "t66": 1.0,
+   "t22": 0.25
+  },
+  "F_browOuterUp_R": {
+   "t67": 1.0,
+   "t23": 0.25
+  },
+  "F_browInnerUp": {
+   "t22": 0.9,
+   "t23": 0.9
+  },
+  "F_browDown": {
+   "t0": 1.0,
+   "t1": 1.0
+  },
+  "F_browDown_L": {
+   "t0": 1.0
+  },
+  "F_browDown_R": {
+   "t1": 1.0
+  },
+  "F_eyeBlink_L": {
+   "t12": 1.1,
+   "t28": 0.62
+  },
+  "F_eyeBlink_R": {
+   "t13": 1.1,
+   "t29": 0.62
+  },
+  "F_eyeSquint_L": {
+   "t28": 0.82,
+   "t68": 0.62
+  },
+  "F_eyeSquint_R": {
+   "t29": 0.82,
+   "t69": 0.62
+  },
+  "F_eyeWide_L": {
+   "t68": 1.2,
+   "t20": 0.5,
+   "t28": -0.25
+  },
+  "F_eyeWide_R": {
+   "t69": 1.2,
+   "t21": 0.5,
+   "t29": -0.25
+  },
+  "F_mouthSmile": {
+   "t32": 0.95,
+   "t33": 0.95,
+   "t4": 0.15,
+   "t5": 0.15
+  },
+  "F_mouthSmile_L": {
+   "t32": 1.0,
+   "t4": 0.18
+  },
+  "F_mouthSmile_R": {
+   "t33": 1.0,
+   "t5": 0.18
+  },
+  "F_mouthSmirk_L": {
+   "t50": 1.0,
+   "t10": 0.35,
+   "t4": 0.12
+  },
+  "F_mouthSmirk_R": {
+   "t52": 1.0,
+   "t11": 0.35,
+   "t5": 0.12
+  },
+  "F_mouthFrown": {
+   "t30": 0.5,
+   "t31": 0.5,
+   "t32": -0.22,
+   "t33": -0.22
+  },
+  "F_mouthFrownDeep": {
+   "t30": 0.9,
+   "t31": 0.9,
+   "t32": -0.45,
+   "t33": -0.45,
+   "t8": 0.25,
+   "t0": 0.25,
+   "t1": 0.25,
+   "t27": 0.12
+  },
+  "F_mouthPucker": {
+   "t27": 1.0,
+   "t6": 0.6,
+   "t7": 0.6,
+   "t50": 0.12,
+   "t52": 0.12
+  },
+  "F_mouthWarp_L": {
+   "t56": 1.0
+  },
+  "F_mouthWarp_R": {
+   "t57": 1.0
+  },
+  "F_lipPress": {
+   "t50": 0.28,
+   "t52": 0.28,
+   "t51": 0.28,
+   "t53": 0.28,
+   "t6": 0.6,
+   "t7": 0.6,
+   "t8": 0.12
+  },
+  "F_lipUpperUp_L": {
+   "t9": 0.75,
+   "t70": 0.45
+  },
+  "F_lipUpperUp_R": {
+   "t9": 0.75,
+   "t71": 0.45
+  },
+  "F_lipLowerDown": {
+   "t54": 1.0,
+   "t55": 1.0
+  },
+  "F_snarl_L": {
+   "t70": 1.0
+  },
+  "F_snarl_R": {
+   "t71": 1.0
+  },
+  "F_snarl": {
+   "t70": 0.85,
+   "t71": 0.85,
+   "t28": 0.2,
+   "t29": 0.2,
+   "t0": 0.15,
+   "t1": 0.15
+  },
+  "F_jawOpen": {
+   "t24": 1.0
+  },
+  "F_expr_neutral": {
+   "t28": 0.0656,
+   "t68": 0.0496,
+   "t29": 0.0656,
+   "t69": 0.0496,
+   "t32": 0.0475,
+   "t33": 0.0475,
+   "t4": 0.0075,
+   "t5": 0.0075
+  },
+  "F_expr_smile": {
+   "t33": 0.7,
+   "t5": 0.126,
+   "t32": 0.62,
+   "t4": 0.1116,
+   "t28": 0.287,
+   "t68": 0.217,
+   "t29": 0.287,
+   "t69": 0.217,
+   "t22": 0.095,
+   "t66": 0.06,
+   "t23": 0.095,
+   "t67": 0.06,
+   "t50": 0.028,
+   "t52": 0.028,
+   "t51": 0.028,
+   "t53": 0.028,
+   "t6": 0.06,
+   "t7": 0.06,
+   "t8": 0.012
+  },
+  "F_expr_smirk": {
+   "t52": 0.706,
+   "t11": 0.2275,
+   "t5": 0.123,
+   "t50": 0.506,
+   "t10": 0.1575,
+   "t4": 0.099,
+   "t32": 0.285,
+   "t33": 0.285,
+   "t51": 0.056,
+   "t53": 0.056,
+   "t6": 0.12,
+   "t7": 0.12,
+   "t8": 0.024,
+   "t28": 0.287,
+   "t68": 0.217,
+   "t29": 0.205,
+   "t69": 0.155,
+   "t22": 0.114,
+   "t66": 0.072,
+   "t1": 0.08
+  },
+  "F_expr_laugh": {
+   "t32": 0.836,
+   "t33": 0.916,
+   "t4": 0.132,
+   "t5": 0.1464,
+   "t28": 0.68,
+   "t68": 0.496,
+   "t29": 0.6636,
+   "t69": 0.4836,
+   "t24": 0.48,
+   "t9": 0.465,
+   "t70": 0.246,
+   "t71": 0.237,
+   "t54": 0.15,
+   "t55": 0.15,
+   "t0": 0.018,
+   "t1": 0.018
+  },
+  "F_expr_surprise": {
+   "t22": 0.685,
+   "t23": 0.685,
+   "t66": 0.4,
+   "t67": 0.4,
+   "t68": 0.54,
+   "t20": 0.225,
+   "t28": -0.1125,
+   "t69": 0.54,
+   "t21": 0.225,
+   "t29": -0.1125,
+   "t24": 0.42,
+   "t27": 0.5,
+   "t6": 0.3,
+   "t7": 0.3,
+   "t50": 0.06,
+   "t52": 0.06
+  },
+  "F_expr_pout": {
+   "t22": 0.405,
+   "t23": 0.405,
+   "t27": 0.55,
+   "t6": 0.42,
+   "t7": 0.42,
+   "t50": 0.108,
+   "t52": 0.108,
+   "t54": 0.12,
+   "t55": 0.12,
+   "t51": 0.042,
+   "t53": 0.042,
+   "t8": 0.018,
+   "t30": 0.1,
+   "t31": 0.1,
+   "t32": -0.044,
+   "t33": -0.044,
+   "t68": 0.18,
+   "t20": 0.075,
+   "t28": -0.0375,
+   "t69": 0.18,
+   "t21": 0.075,
+   "t29": -0.0375
+  },
+  "F_expr_angry": {
+   "t0": 0.8,
+   "t1": 0.8,
+   "t28": 0.287,
+   "t68": 0.217,
+   "t29": 0.287,
+   "t69": 0.217,
+   "t50": 0.112,
+   "t52": 0.112,
+   "t51": 0.112,
+   "t53": 0.112,
+   "t6": 0.24,
+   "t7": 0.24,
+   "t8": 0.048,
+   "t30": 0.15,
+   "t31": 0.15,
+   "t32": -0.066,
+   "t33": -0.066,
+   "t70": 0.15,
+   "t71": 0.15
+  },
+  "F_expr_sad": {
+   "t22": 0.54,
+   "t23": 0.54,
+   "t30": 0.2,
+   "t31": 0.2,
+   "t32": -0.088,
+   "t33": -0.088,
+   "t50": 0.054,
+   "t52": 0.054,
+   "t51": 0.042,
+   "t53": 0.042,
+   "t6": 0.15,
+   "t7": 0.15,
+   "t8": 0.018,
+   "t27": 0.1,
+   "t68": 0.12,
+   "t20": 0.05,
+   "t28": -0.025,
+   "t69": 0.12,
+   "t21": 0.05,
+   "t29": -0.025
+  },
+  "F_expr_disgust": {
+   "t70": 0.4,
+   "t71": 0.32,
+   "t0": 0.3,
+   "t1": 0.3,
+   "t28": 0.246,
+   "t68": 0.186,
+   "t29": 0.246,
+   "t69": 0.186,
+   "t50": 0.056,
+   "t52": 0.056,
+   "t51": 0.056,
+   "t53": 0.056,
+   "t6": 0.12,
+   "t7": 0.12,
+   "t8": 0.024,
+   "t30": 0.1,
+   "t31": 0.1,
+   "t32": -0.044,
+   "t33": -0.044
+  }
+ },
+ "groups": [
+  {
+   "bone": "FACIAL_Presets",
+   "title": "Presets",
+   "z": 1.79,
+   "controls": [
+    [
+     "neutral",
+     "Neutral",
+     "F_expr_neutral"
+    ],
+    [
+     "smile",
+     "Smile",
+     "F_expr_smile"
+    ],
+    [
+     "smirk",
+     "Smirk",
+     "F_expr_smirk"
+    ],
+    [
+     "laugh",
+     "Laugh",
+     "F_expr_laugh"
+    ],
+    [
+     "surprise",
+     "Surprise",
+     "F_expr_surprise"
+    ],
+    [
+     "pout",
+     "Pout",
+     "F_expr_pout"
+    ],
+    [
+     "angry",
+     "Angry",
+     "F_expr_angry"
+    ],
+    [
+     "sad",
+     "Sad",
+     "F_expr_sad"
+    ],
+    [
+     "disgust",
+     "Disgust",
+     "F_expr_disgust"
+    ]
+   ]
+  },
+  {
+   "bone": "FACIAL_Brows",
+   "title": "Brows",
+   "z": 1.736,
+   "controls": [
+    [
+     "raise",
+     "Raise both",
+     "F_browRaise"
+    ],
+    [
+     "raise.L",
+     "Raise L",
+     "F_browRaise_L"
+    ],
+    [
+     "raise.R",
+     "Raise R",
+     "F_browRaise_R"
+    ],
+    [
+     "outerUp.L",
+     "Outer up L",
+     "F_browOuterUp_L"
+    ],
+    [
+     "outerUp.R",
+     "Outer up R",
+     "F_browOuterUp_R"
+    ],
+    [
+     "innerUp",
+     "Inner up",
+     "F_browInnerUp"
+    ],
+    [
+     "down",
+     "Down / frown",
+     "F_browDown"
+    ],
+    [
+     "down.L",
+     "Down L",
+     "F_browDown_L"
+    ],
+    [
+     "down.R",
+     "Down R",
+     "F_browDown_R"
+    ]
+   ]
+  },
+  {
+   "bone": "FACIAL_Eyes",
+   "title": "Eyes",
+   "z": 1.674,
+   "controls": [
+    [
+     "blink.L",
+     "Blink L",
+     "F_eyeBlink_L"
+    ],
+    [
+     "blink.R",
+     "Blink R",
+     "F_eyeBlink_R"
+    ],
+    [
+     "squint.L",
+     "Squint L (lower lid)",
+     "F_eyeSquint_L"
+    ],
+    [
+     "squint.R",
+     "Squint R (lower lid)",
+     "F_eyeSquint_R"
+    ],
+    [
+     "wide.L",
+     "Wide L",
+     "F_eyeWide_L"
+    ],
+    [
+     "wide.R",
+     "Wide R",
+     "F_eyeWide_R"
+    ]
+   ]
+  },
+  {
+   "bone": "FACIAL_Mouth",
+   "title": "Mouth",
+   "z": 1.604,
+   "controls": [
+    [
+     "smile",
+     "Smile (both)",
+     "F_mouthSmile"
+    ],
+    [
+     "smile.L",
+     "Smile L",
+     "F_mouthSmile_L"
+    ],
+    [
+     "smile.R",
+     "Smile R",
+     "F_mouthSmile_R"
+    ],
+    [
+     "smirk.L",
+     "Smirk L",
+     "F_mouthSmirk_L"
+    ],
+    [
+     "smirk.R",
+     "Smirk R",
+     "F_mouthSmirk_R"
+    ],
+    [
+     "frown",
+     "Frown",
+     "F_mouthFrown"
+    ],
+    [
+     "frownDeep",
+     "Frown deep",
+     "F_mouthFrownDeep"
+    ],
+    [
+     "pucker",
+     "Pucker",
+     "F_mouthPucker"
+    ],
+    [
+     "warp.L",
+     "Warp L (defect probe)",
+     "F_mouthWarp_L"
+    ],
+    [
+     "warp.R",
+     "Warp R (defect probe)",
+     "F_mouthWarp_R"
+    ]
+   ]
+  },
+  {
+   "bone": "FACIAL_Lips",
+   "title": "Lips",
+   "z": 1.556,
+   "controls": [
+    [
+     "press",
+     "Press",
+     "F_lipPress"
+    ],
+    [
+     "upperLip.L",
+     "Upper lip up L",
+     "F_lipUpperUp_L"
+    ],
+    [
+     "upperLip.R",
+     "Upper lip up R",
+     "F_lipUpperUp_R"
+    ],
+    [
+     "lowerLip.down",
+     "Lower lip down",
+     "F_lipLowerDown"
+    ],
+    [
+     "snarl.L",
+     "Snarl L",
+     "F_snarl_L"
+    ],
+    [
+     "snarl.R",
+     "Snarl R",
+     "F_snarl_R"
+    ],
+    [
+     "snarl",
+     "Snarl both",
+     "F_snarl"
+    ]
+   ]
+  },
+  {
+   "bone": "FACIAL_Jaw",
+   "title": "Jaw",
+   "z": 1.514,
+   "controls": [
+    [
+     "open",
+     "Open (max 0.75)",
+     "F_jawOpen"
+    ]
+   ]
+  }
+ ],
+ "ui": {
+  "open": [
+   0.75,
+   0.75,
+   "Jaw open, hard-capped at raw t24 = 0.75 (no yawn tearing)"
+  ],
+  "snarl": [
+   0.2,
+   0.5,
+   "Recommended <= 0.20 (real-Louis uses 0.12-0.15 inside laughs)"
+  ],
+  "snarl.L": [
+   0.2,
+   0.5,
+   "Recommended <= 0.20"
+  ],
+  "snarl.R": [
+   0.2,
+   0.5,
+   "Recommended <= 0.20"
+  ],
+  "frownDeep": [
+   0.35,
+   0.6,
+   "Recommended <= 0.35"
+  ],
+  "warp.L": [
+   0.0,
+   0.35,
+   "Defect probe only: recipes clamp warp to 0"
+  ],
+  "warp.R": [
+   0.0,
+   0.35,
+   "Defect probe only: recipes clamp warp to 0"
+  ]
+ },
+ "recipes": {
+  "F_expr_neutral": {
+   "eyeSquint_L": 0.08,
+   "eyeSquint_R": 0.08,
+   "mouthSmile": 0.05
+  },
+  "F_expr_smile": {
+   "mouthSmile_R": 0.7,
+   "mouthSmile_L": 0.62,
+   "eyeSquint_L": 0.35,
+   "eyeSquint_R": 0.35,
+   "browRaise_L": 0.1,
+   "browRaise_R": 0.1,
+   "lipPress": 0.1
+  },
+  "F_expr_smirk": {
+   "mouthSmirk_R": 0.65,
+   "mouthSmirk_L": 0.45,
+   "mouthSmile": 0.3,
+   "lipPress": 0.2,
+   "eyeSquint_L": 0.35,
+   "eyeSquint_R": 0.25,
+   "browRaise_L": 0.12,
+   "browDown_R": 0.08
+  },
+  "F_expr_laugh": {
+   "mouthSmile": 0.88,
+   "mouthSmile_R": 0.08,
+   "eyeSquint_L": 0.8,
+   "eyeSquint_R": 0.78,
+   "jawOpen": 0.48,
+   "lipUpperUp_L": 0.32,
+   "lipUpperUp_R": 0.3,
+   "lipLowerDown": 0.15,
+   "snarl": 0.12
+  },
+  "F_expr_surprise": {
+   "browInnerUp": 0.65,
+   "browOuterUp_L": 0.4,
+   "browOuterUp_R": 0.4,
+   "eyeWide_L": 0.45,
+   "eyeWide_R": 0.45,
+   "jawOpen": 0.42,
+   "mouthPucker": 0.5
+  },
+  "F_expr_pout": {
+   "browInnerUp": 0.45,
+   "mouthPucker": 0.55,
+   "lipLowerDown": 0.12,
+   "lipPress": 0.15,
+   "mouthFrown": 0.2,
+   "eyeWide_L": 0.15,
+   "eyeWide_R": 0.15
+  },
+  "F_expr_angry": {
+   "browDown_L": 0.8,
+   "browDown_R": 0.8,
+   "eyeSquint_L": 0.35,
+   "eyeSquint_R": 0.35,
+   "lipPress": 0.4,
+   "mouthFrown": 0.3,
+   "snarl_L": 0.15,
+   "snarl_R": 0.15
+  },
+  "F_expr_sad": {
+   "browInnerUp": 0.6,
+   "mouthFrown": 0.4,
+   "lipPress": 0.15,
+   "mouthPucker": 0.1,
+   "eyeWide_L": 0.1,
+   "eyeWide_R": 0.1
+  },
+  "F_expr_disgust": {
+   "snarl_L": 0.4,
+   "snarl_R": 0.32,
+   "browDown": 0.3,
+   "eyeSquint_L": 0.3,
+   "eyeSquint_R": 0.3,
+   "lipPress": 0.2,
+   "mouthFrown": 0.2
+  }
+ },
+ "raw_semantics": {
+  "t0": "browDownL",
+  "t1": "browDownR",
+  "t2": "cornerFwdL",
+  "t3": "cornerFwdR",
+  "t4": "cheekSquintL",
+  "t5": "cheekSquintR",
+  "t6": "cornerInL",
+  "t7": "cornerInR",
+  "t8": "chinUp",
+  "t9": "upperLipUpCenter",
+  "t10": "smileMildL",
+  "t11": "smileMildR",
+  "t12": "blinkL",
+  "t13": "blinkR",
+  "t14": "eyeDropL",
+  "t15": "eyeDropR",
+  "t20": "eyeWideL",
+  "t21": "eyeWideR",
+  "t22": "browUpL",
+  "t23": "browUpR",
+  "t24": "jawOpen",
+  "t25": "jawLeft",
+  "t26": "jawRight",
+  "t27": "pucker",
+  "t28": "crescentSquintL",
+  "t29": "crescentSquintR",
+  "t30": "frownL",
+  "t31": "frownR",
+  "t32": "smileL",
+  "t33": "smileR",
+  "t42": "stretchL",
+  "t43": "stretchR",
+  "t50": "smirkLiftL",
+  "t52": "smirkLiftR",
+  "t51": "upperLipDownL",
+  "t53": "upperLipDownR",
+  "t54": "lowerLipDownL",
+  "t55": "lowerLipDownR",
+  "t56": "warpL",
+  "t57": "warpR",
+  "t58": "cheekMildL",
+  "t59": "cheekMildR",
+  "t60": "cheekStrongL",
+  "t61": "cheekStrongR",
+  "t66": "browOuterUpL",
+  "t67": "browOuterUpR",
+  "t68": "lidUpL",
+  "t69": "lidUpR",
+  "t70": "snarlL",
+  "t71": "snarlR"
+ }
+}
