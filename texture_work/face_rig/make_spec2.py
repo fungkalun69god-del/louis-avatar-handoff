@@ -92,7 +92,7 @@ RECIPES = collections.OrderedDict([
     ("F_expr_smirk",    {"mouthSmirk_R": 0.65, "mouthSmirk_L": 0.45, "mouthSmile": 0.30, "lipPress": 0.20,
                          "eyeSquint_L": 0.35, "eyeSquint_R": 0.25, "browRaise_L": 0.12, "browDown_R": 0.08}),
     ("F_expr_laugh",    {"mouthSmile": 0.88, "mouthSmile_R": 0.08, "eyeSquint_L": 0.80, "eyeSquint_R": 0.78,
-                         "jawOpen": 0.48, "lipUpperUp_L": 0.32, "lipUpperUp_R": 0.30, "lipLowerDown": 0.15, "snarl": 0.12}),
+                         "jawOpen": 0.50, "lipUpperUp_L": 0.36, "lipUpperUp_R": 0.34, "lipLowerDown": 0.38, "snarl": 0.12}),
     ("F_expr_surprise", {"browInnerUp": 0.65, "browOuterUp_L": 0.40, "browOuterUp_R": 0.40, "eyeWide_L": 0.45,
                          "eyeWide_R": 0.45, "jawOpen": 0.42, "mouthPucker": 0.50}),
     ("F_expr_pout",     {"browInnerUp": 0.45, "mouthPucker": 0.55, "lipLowerDown": 0.12, "lipPress": 0.15,

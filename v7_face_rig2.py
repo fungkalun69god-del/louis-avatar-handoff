@@ -43,15 +43,18 @@ if key.animation_data:
 removed = []
 for kb in list(key.key_blocks):
     if kb.name.startswith("F_"):
-        key.key_blocks.remove(kb); removed.append(kb.name)
+        nm = kb.name
+        mesh_ob.shape_key_remove(kb); removed.append(nm)
 print("removed old F_* keys:", len(removed))
+# keep the skin material (slot 0 = AvatarDiffuse) — popping it would orphan it and lose it on save
+assert len(me.materials) >= 1 and me.materials[0].name == "AvatarDiffuse", [m.name if m else None for m in me.materials]
 for p in me.polygons:
     p.material_index = 0
-while len(me.materials):
+while len(me.materials) > 1:
     me.materials.pop(index=len(me.materials) - 1)
 for mn in ("MouthInterior", "TeethIvory", "Gums", "Tongue"):
     m = bpy.data.materials.get(mn)
-    if m is not None:
+    if m is not None and m.name != "AvatarDiffuse":
         bpy.data.materials.remove(m)
 for on in ("FACIAL_widget_ring", "FaceTeethUpper", "FaceTeethLower", "FaceTongue"):
     o = bpy.data.objects.get(on)
@@ -139,10 +142,12 @@ bs.inputs["Roughness"].default_value = 0.72
 for nm in ("Specular IOR Level",):
     if nm in bs.inputs: bs.inputs[nm].default_value = 0.25
 m_mi.diffuse_color = (0.09, 0.025, 0.022, 1.0)
-me.materials.append(m_mi)
+MI_SLOT = len(me.materials)
+me.materials.append(m_mi)                 # slot 1 = MouthInterior (slot 0 = AvatarDiffuse)
 for i in cav:
-    me.polygons[i].material_index = 0
+    me.polygons[i].material_index = MI_SLOT
 me.update()
+print("MouthInterior slot:", MI_SLOT, "faces assigned:", sum(1 for p in me.polygons if p.material_index == MI_SLOT))
 cc = np.array([B[list(me.polygons[i].vertices)].mean(0) for i in cav])
 print("MouthInterior: %d faces; rest-space centre bbox %s .. %s" % (len(cav), cc.min(0).round(4), cc.max(0).round(4)))
 
@@ -190,7 +195,7 @@ class Arch:
     def t_at(self, s_target, ts, s):
         return float(np.interp(s_target, s, ts))
 
-def walk_teeth(arch, tmax, widths, gaps=0.25):
+def walk_teeth(arch, tmax, widths, gaps=-0.12):
     """return list of (sign, t_c, half_dt, w) from midline outward, each side."""
     ts, s = arch.table(tmax)
     out = []
@@ -208,12 +213,12 @@ def make_tooth(arch, t_c, half_dt, z_edge, height, th_edge, th_cerv, p_exp=2.5, 
     vs = [0.0, 0.035, 0.09, 0.18, 0.32, 0.50, 0.70, 0.86, 1.0]
     verts, faces = [], []
     def ring(v):
-        wf = (0.88 + 0.12 * float(ss(v, 0.0, 0.26))) * (1.0 - 0.075 * float(ss(v, 0.62, 1.0)))
+        wf = 1.0 - 0.02 * float(ss(v, 0.70, 1.0))
         th = (th_edge + (th_cerv - th_edge) * (v ** 0.85)) * (0.62 + 0.38 * float(ss(v, 0.0, 0.22)))
         for j in range(nphi):
             phi = 2.0 * math.pi * j / nphi
             c, sn = math.cos(phi), math.sin(phi)
-            s = (0.5 * half_dt * arch.speed(t_c) * wf) * math.copysign(abs(c) ** (2.0 / p_exp), c)
+            s = (half_dt * arch.speed(t_c) * wf) * math.copysign(abs(c) ** (2.0 / p_exp), c)
             q = (0.5 * th) * math.copysign(abs(sn) ** (2.0 / p_exp), sn)
             dt = s / arch.speed(t_c)
             t = t_c + dt
@@ -240,22 +245,23 @@ def make_tooth(arch, t_c, half_dt, z_edge, height, th_edge, th_cerv, p_exp=2.5, 
             faces.append((ci, b, a) if row == 0 else (ci, a, b))
     return np.array(verts), faces
 
-UPPER = dict(A=28.0, B=26.0, y0=-52.2, tmax=2.02)
-LOWER = dict(A=25.2, B=23.0, y0=-50.4, tmax=2.02)
-W_UP = [8.5, 6.5, 7.4, 6.9, 6.4, 9.6, 8.8]
-H_UP = [10.3, 8.9, 9.8, 8.4, 7.6, 7.2, 6.8]
-ZE_UP = [1572.6, 1573.0, 1572.0, 1571.7, 1571.1, 1570.2, 1569.7]
-TE_UP = [1.25, 1.2, 1.5, 2.2, 2.3, 2.8, 2.8]
-TC_UP = [5.2, 4.9, 5.8, 6.6, 6.8, 8.0, 8.0]
-P_UP = [2.7, 2.7, 2.6, 2.4, 2.3, 2.2, 2.2]
-CU_UP = [0.0, 0.15, 0.75, 0.35, 0.35, 0.25, 0.25]
-W_LO = [5.4, 5.8, 6.6, 6.8, 6.6, 10.2, 9.4]
-H_LO = [8.8, 9.2, 10.0, 8.5, 7.7, 7.3, 7.0]
-ZE_LO = [1574.2, 1574.4, 1574.0, 1573.6, 1573.0, 1572.2, 1571.8]
-TE_LO = [1.15, 1.15, 1.4, 2.0, 2.1, 2.5, 2.5]
-TC_LO = [4.0, 4.3, 5.2, 5.9, 6.1, 7.2, 7.2]
-P_LO = [2.6, 2.6, 2.5, 2.3, 2.2, 2.2, 2.2]
-CU_LO = [0.0, 0.2, 0.55, 0.25, 0.25, 0.3, 0.3]
+UPPER = dict(A=22.5, B=25.5, y0=-54.2, tmax=1.55)
+LOWER = dict(A=20.5, B=22.5, y0=-52.2, tmax=1.50)
+# 5 teeth per side (central, lateral, canine, pm1, pm2); widths in mm along the arch
+W_UP = [8.6, 6.6, 7.4, 6.9, 6.6]
+H_UP = [10.3, 8.9, 9.8, 8.4, 7.6]
+ZE_UP = [1570.6, 1571.6, 1570.1, 1569.8, 1569.2]
+TE_UP = [1.25, 1.2, 1.5, 2.2, 2.3]
+TC_UP = [5.2, 4.9, 5.8, 6.6, 6.8]
+P_UP = [3.2, 3.2, 3.0, 2.8, 2.6]
+CU_UP = [0.0, 0.15, 0.75, 0.35, 0.35]
+W_LO = [5.4, 5.8, 6.6, 7.0, 6.8]
+H_LO = [8.8, 9.2, 10.0, 8.5, 7.7]
+ZE_LO = [1574.2, 1574.4, 1574.0, 1573.6, 1573.0]
+TE_LO = [1.15, 1.15, 1.4, 2.0, 2.1]
+TC_LO = [4.0, 4.3, 5.2, 5.9, 6.1]
+P_LO = [3.2, 3.2, 3.0, 2.8, 2.6]
+CU_LO = [0.0, 0.2, 0.55, 0.25, 0.25]
 
 def build_teeth(arch_kw, widths, heights, zedges, t_edges, t_cervs, p_exps, cusps, side_scale=1.0):
     arch = Arch(arch_kw["A"] * side_scale, arch_kw["B"], arch_kw["y0"])
@@ -264,85 +270,86 @@ def build_teeth(arch_kw, widths, heights, zedges, t_edges, t_cervs, p_exps, cusp
     nv = 0
     tooth_cerv = {}
     for idx, (sgn, tc, hdt, w, _) in enumerate(teeth):
-        i = idx % 7
-        v, f = make_tooth(arch, tc, hdt, zedges[i], heights[i], t_edges[i], t_cervs[i], p_exps[i], cusps[i],
+        i = idx % len(widths)
+        tcs = sgn * tc                                   # place teeth on BOTH sides of the arch
+        v, f = make_tooth(arch, tcs, hdt, zedges[i], heights[i], t_edges[i], t_cervs[i], p_exps[i], cusps[i],
                           lean=0.35 if i < 3 else 0.2)
         allv.append(v)
         for q in f:
             allf.append(tuple(nv + k for k in q)); fmat.append(0)
         nv += len(v)
-        tooth_cerv[(sgn, i)] = (tc, hdt, zedges[i] + heights[i], t_cervs[i])
+        tooth_cerv[(sgn, i)] = (tcs, hdt, zedges[i] + heights[i], t_cervs[i])
     return arch, teeth, tooth_cerv, allv, allf, fmat, nv
 
 def build_gums(arch_kw, widths, heights, zedges, t_cervs, upper=True, side_scale=1.0):
-    """scalloped gum band around the arch; returns (verts, faces)."""
+    """Gingiva band.  Upper: scalloped marginal edge hugging the tooth necks, smooth tall crest that
+    tucks behind the upper lip (fills the inter-tooth spaces with pink instead of dark cavity).
+    Lower: not built - the lower lip / tongue cover the lingual side in every pose, and any visible
+    free-standing lower band read as a ribbon across the lip."""
+    if not upper:
+        return np.zeros((0, 3)), []
     arch = Arch(arch_kw["A"] * side_scale, arch_kw["B"], arch_kw["y0"])
     teeth = walk_teeth(arch, arch_kw["tmax"], widths)
-    # per side list sorted by |t|
-    sides = {1: sorted([t for t in teeth if t[0] > 0], key=lambda a: a[1]),
-             -1: sorted([t for t in teeth if t[0] < 0], key=lambda a: -a[1])}
-    NT = 110
+    tob = sorted([t for t in teeth if t[0] > 0], key=lambda a: a[1])      # tooth 0..n-1 from midline outward
+    nT = len(tob)
+    zc = [zedges[k] + heights[k] for k in range(nT)]                      # cervical zenith per tooth
+    def local(at):
+        """tooth index k, local coord u (-1..1 inside), interpolated cervical z, clamped u."""
+        for k in range(nT):
+            s_, tc, hdt, w, _ = tob[k]
+            if at < tc - hdt:
+                zu = 0.5 * (zc[k] + zc[k - 1]) if k > 0 else zc[0]
+                return k, -1.0, zu, -1.0
+            if at <= tc + hdt:
+                u = (at - tc) / max(hdt, 1e-6)
+                if u < 0:
+                    zb = 0.5 * (zc[k] + zc[k - 1]) if k > 0 else zc[k]
+                    return k, u, zc[k] + (zb - zc[k]) * (-u), u
+                zb = 0.5 * (zc[k] + zc[k + 1]) if k < nT - 1 else zc[k]
+                return k, u, zc[k] + (zb - zc[k]) * u, u
+        k = nT - 1
+        return k, 1.0, zc[k], 1.0
+    NT = 120
     tmaxg = arch_kw["tmax"] + 0.02
-    rows = [0.0, 0.16, 0.34, 0.52, 0.70, 0.86, 1.0]
+    rows = [0.0, 0.10, 0.22, 0.36, 0.52, 0.68, 0.84, 1.0]
     R = len(rows)
-    prof = [0.0, 0.55, 0.95, 1.12, 1.05, 0.72, 0.20]
-    folds = [0.55, 0.25]      # extra rows curling inward (top for upper, bottom for lower)
+    GUM_H = 4.0                                                            # crest height above the cervical line
+    qbase = -0.55                                                          # flush / just behind labial tooth surface
+    prof = [0.0, 0.18, 0.32, 0.42, 0.46, 0.42, 0.30, 0.10]
+    folds = [1.4, 2.8]                                                     # rows curling lingually at the crest
     verts = []; faces = []
-    cols = NT + 1
-    for it in range(cols):
+    for it in range(NT + 1):
         t = -tmaxg + 2.0 * tmaxg * it / NT
-        sgn = 1 if t >= 0 else -1
         at = abs(t)
-        tob = sides[sgn]
-        # find tooth containing t (or nearest) for cervical z & thickness
-        best = None
-        for (s_, tc, hdt, w, _) in tob:
-            u = (at - tc) / max(hdt, 1e-6)
-            if abs(u) <= 1.0:
-                best = (tob.index((s_, tc, hdt, w, _)), u); break
-        if best is None:
-            # nearest tooth
-            if at <= tob[0][1]:
-                j = 0; u = (at - tob[0][1]) / tob[0][2]
-            elif at >= tob[-1][1]:
-                j = len(tob) - 1; u = (at - tob[-1][1]) / tob[-1][2]
-            else:
-                j = len(tob) - 1; u = 1.0
+        k, u, zu, uc = local(at)
+        # smooth crest height: interpolate zc between adjacent tooth centres
+        tc_k = tob[k][1]
+        if u < 0 and k > 0:
+            r = (at - tc_k) / max(tc_k - tob[k - 1][1], 1e-6)             # -1 at previous centre .. 0 at this one
+            zc_s = zc[k - 1] + (zc[k] - zc[k - 1]) * (r + 1.0)
+        elif u > 0 and k < nT - 1:
+            r = (at - tc_k) / max(tob[k + 1][1] - tc_k, 1e-6)
+            zc_s = zc[k] + (zc[k + 1] - zc[k]) * r
         else:
-            j, u = best
-        uc = max(-1.3, min(1.3, u)) if best is not None else math.copysign(1.0 + min(1.0, (abs(u) - 1.0)), u)
-        if upper:
-            zc = zedges[j] + heights[j]
-            marg = zc + 0.35 * math.cos(math.pi * max(-1.0, min(1.0, uc))) + 0.10
-            if best is None: marg = zc - 0.45
-            top = marg + (5.3 - 0.9 * min(1.0, at / tmaxg))        # crest height above margin
-        else:
-            zc = zedges[j] - heights[j]
-            marg = zc + 0.30 * math.cos(math.pi * max(-1.0, min(1.0, uc))) - 0.10
-            if best is None: marg = zc + 0.35
-            top = marg - (5.6 - 1.0 * min(1.0, at / tmaxg))
-        q0 = t_cervs[j] * 0.5 + 0.15
+            zc_s = zc[k]
+        marg = zu + 0.35 * math.cos(math.pi * uc)                          # scalloped gingival margin (continuous)
+        crest = zc_s + GUM_H
+        q0 = t_cervs[k] * 0.5 + qbase
         P = arch.P(t); Nv = arch.N(t)
         base = len(verts)
-        for r in range(R):
-            fr = rows[r]
-            q = q0 + prof[r] * (0.75 if r > 0 else 0.5)
-            z = marg + (top - marg) * fr
+        for r, fr in enumerate(rows):
+            q = q0 + prof[r] * (0.5 if r == 0 else 1.0)
+            z = marg + (crest - marg) * fr
             xy = P + q * Nv
             verts.append((xy[0], xy[1], z))
-        # fold rows curling inward
-        for k, fo in enumerate(folds):
-            q = q0 - 1.6 * (k + 1) / len(folds) + 0.2 * (1 if k == 0 else 0)
-            fr = 1.0
-            z = top + (0.25 if upper else -0.25) * (k + 1) * 0.5
-            xy = P + q * Nv
-            verts.append((xy[0], xy[1], z))
+        for fo in folds:
+            xy = P + (q0 - fo) * Nv
+            verts.append((xy[0], xy[1], crest + 0.25 * fo))
         tot = R + len(folds)
         if it < NT:
             for r in range(tot - 1):
                 a = base + r; b = base + tot + r; c = base + tot + r + 1; d = base + r + 1
-                if upper: faces.append((a, b, c, d))
-                else: faces.append((a, d, c, b))
+                faces.append((a, b, c, d))
     return np.array(verts), faces
 
 def build_teeth_object(name, arch_kw, widths, heights, zedges, t_edges, t_cervs, p_exps, cusps, upper, side_scale=1.0):
@@ -369,14 +376,15 @@ def build_tongue():
     for i in range(Ns):
         s = i / (Ns - 1)                       # 0 = base, 1 = tip
         xc, yc, zc, hw, hh = tongue_section(s)
+        kt = math.sqrt(max(0.0, 1.0 - ((s - 0.86) / 0.14) ** 2)) if s > 0.86 else 1.0
         for j in range(Np):
             a = 2.0 * math.pi * j / Np
             ca, sa = math.cos(a), math.sin(a)
             # superellipse cross-section (slightly flat top)
             px = xc + hw * math.copysign(abs(ca) ** 0.85, ca) * (0.45 + 0.55 * min(1.0, math.sin(min(math.pi, s * 1.25 + 0.15))))
             zz = zc + hh * math.copysign(abs(sa) ** 0.9, sa)
-            # shallow median groove on the top surface
-            if sa > 0.15: zz -= 0.85 * math.exp(-(ca / 0.30) ** 2) * (0.4 + 0.6 * math.sin(math.pi * min(1.0, s)))
+            # shallow median groove on the top surface (fades out at the rounded tip)
+            if sa > 0.15: zz -= 1.10 * math.exp(-(ca / 0.38) ** 2) * (0.30 + 0.70 * math.sin(math.pi * min(1.0, s))) * kt
             verts.append((px, yc, zz)); svals.append(s)
     faces = []
     for i in range(Ns - 1):
@@ -394,15 +402,15 @@ def build_tongue():
 
 def tongue_section(s):
     """centre x,y,z (mm), half width, half height along s (0 base .. 1 tip)."""
-    yc = -36.0 - 18.6 * s
-    xc = 3.0 + 0.6 * math.sin(math.pi * s)
-    zc = 1567.4 + 2.9 * (1.0 - (1.0 - s) ** 1.6) - 0.5 * ss(s, 0.86, 1.0)
+    yc = -35.0 - 19.5 * s
+    xc = 3.0 + 0.5 * math.sin(math.pi * s)
+    zc = 1563.9 + 1.9 * (1.0 - (1.0 - s) ** 1.6) - 0.4 * ss(s, 0.86, 1.0)
     if s > 0.86:
         k = math.sqrt(max(0.0, 1.0 - ((s - 0.86) / 0.14) ** 2))
     else:
         k = 1.0
-    hw = (12.6 * (0.93 + 0.07 * math.sin(math.pi * min(1.0, s * 1.3))) - 3.0 * ss(s, 0.55, 0.95)) * k
-    hh = (3.7 + 0.5 * math.sin(math.pi * s) - 0.8 * ss(s, 0.7, 1.0)) * k
+    hw = (16.6 * (0.92 + 0.08 * math.sin(math.pi * min(1.0, s * 1.3))) - 3.0 * ss(s, 0.55, 0.95)) * k
+    hh = (2.1 + 0.5 * math.sin(math.pi * s) - 0.6 * ss(s, 0.7, 1.0)) * k
     if s < 0.10:  # rounded base
         kk = math.sqrt(max(0.0, 1.0 - ((0.10 - s) / 0.10) ** 2))
         hw *= kk; hh *= max(kk, 0.25)
@@ -434,9 +442,9 @@ def make_simple_mat(name, hexcol, rough, sss=0.0, radius=(0.6, 0.3, 0.2), scale=
     m.diffuse_color = col
     return m
 
-mat_teeth = make_simple_mat("TeethIvory", "E6DFCB", 0.22, sss=0.12, radius=(0.9, 0.55, 0.35), scale=0.0025, spec=0.45, ior=1.62)
-mat_gums = make_simple_mat("Gums", "B0575D", 0.17, sss=0.22, radius=(1.0, 0.28, 0.18), scale=0.004, spec=0.5, ior=1.40)
-mat_tongue = make_simple_mat("Tongue", "B45B60", 0.27, sss=0.22, radius=(1.0, 0.28, 0.18), scale=0.004, spec=0.45, ior=1.40)
+mat_teeth = make_simple_mat("TeethIvory", "DFD2BD", 0.28, sss=0.10, radius=(0.9, 0.55, 0.35), scale=0.0025, spec=0.42, ior=1.62)
+mat_gums = make_simple_mat("Gums", "AD6A64", 0.30, sss=0.20, radius=(1.0, 0.28, 0.18), scale=0.004, spec=0.36, ior=1.40)
+mat_tongue = make_simple_mat("Tongue", "8E4F52", 0.44, sss=0.18, radius=(1.0, 0.28, 0.18), scale=0.004, spec=0.30, ior=1.40)
 
 ob_up, nt_up, ng_up = build_teeth_object("FaceTeethUpper", UPPER, W_UP, H_UP, ZE_UP, TE_UP, TC_UP, P_UP, CU_UP, upper=True, side_scale=1.0)
 ob_lo, nt_lo, ng_lo = build_teeth_object("FaceTeethLower", LOWER, W_LO, H_LO, ZE_LO, TE_LO, TC_LO, P_LO, CU_LO, upper=False, side_scale=1.0)

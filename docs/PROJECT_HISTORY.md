@@ -1,8 +1,9 @@
 # Local rigged 3D human — SAM 3D Body / MHR pipeline
 
-Status date: 2026-12-22 (Stage 2d "TARGET rebuild" delivered - face texture re-projected from the
-Nano Banana turnaround + gentle proportion fit + v7 hair kept; expression de-creepification and
-teeth/tongue geometry still pending; Stage 1 hair unchanged)
+Status date: 2026-12-24 (Stage 2e "facefix" delivered - graded TARGET atlas + softer skin material,
+42-key expression spec v2 with real-Louis eyelid/laugh recipes, inner-mouth geometry: upper/lower
+teeth, upper gums, tongue, jaw/tongue helper bones and drivers; awaiting user confirmation; Stage 3
+body IK not started)
 Machine: RTX 4060 Laptop (8 GB VRAM), 16 GB RAM, Windows
 
 ## What this is
@@ -11,7 +12,124 @@ A fully local, free pipeline that turns the five studio photos in `photos\` into
 rigged 3D human models using Meta's **SAM 3D Body** (MHR body representation),
 running inside a private ComfyUI install. TRELLIS Studio was fully removed earlier.
 
-## Stage 2b (v7) - Face texture alignment fix (latest deliverable, 2026-12-22)
+## Stage 2e (v7) - "facefix": graded TARGET look, expression spec v2, inner mouth + jaw/tongue rig (latest deliverable, 2026-12-24)
+
+**Deliverable:** `results\front_textured_v7_facefix.blend` (60.6 MB, Blender 4.1, compressed).
+Built from Stage 2d `results\front_textured_v7_rebuild.blend` (left untouched, stays as history).
+Preview folder: `results\textured_preview\v7_facefix\` - `sheet_expressions_1..3.jpg` (38 close-ups),
+`look\face_rig_{neutral,smile,laugh,angry,surprise,wink_smirk}.png` (with hair), `sheet_mouth_probe.jpg`
+(mouth-camera close-ups: neutral / open30 / laugh / jaw75), `probe_grid_faces.jpg`,
+`probe_grid_mouth.jpg`, `probe_crop_laugh_mouth.jpg`, `expr\` (38), `look\` (6).
+
+### What changed vs Stage 2d
+
+1. **Lips W4 + atlas re-bake with warm grade.** `v7_resculpt_field4.py` (`W4_mm`, `W(V)`): lips only -
+   upper/lower lip forward 0.75 mm, upper vermilion border +0.30 mm, lower lip bottom -0.35 mm;
+   326 verts moved, max 0.75 mm (evaluated neutral vs Stage 2d). The TARGET atlas was re-baked
+   (`bake_atlas3.py --suffix 3w4gC --grade_r 1.15 --grade_g 1.10 --grade_b 1.04 --grade_sat 1.07
+   --grade_off "4,2,-1"`, skin-only: eyes / brows / lips / buzz-cut scalp / dark-grey texels are
+   protected in the baker) -> `rebuild\atlas_rebuild3w4gC.png`, packed by `rebuild_pack2.py` into
+   `test_v5c.blend`. Earlier candidates kept for history: `3w4g`, `3w4gA`, `3w4gB`.
+2. **Skin material / look-dev** (`v7_mat_tweak.py` on `test_v5c.blend` -> `test_v5c_m.blend`):
+   `AvatarDiffuse` roughness 0.46, subsurface 0.20 with radius (1.0, 0.32, 0.18) / scale 0.0035,
+   specular 0.32, IOR 1.45, pore micro-bump 0.12; scene look `AgX - Medium High Contrast`. Less waxy
+   than Stage 2d, skin tone closer to the TARGET turnaround. (Hair/HairCap materials untouched.)
+3. **Expression spec v2** (`texture_work\face_rig\make_spec2.py` -> `face_expr_spec2.json`):
+   42 linear-combination `F_*` keys = 33 controls (brow / eye / lip / jaw per side) + 9 composite
+   presets (`F_expr_{neutral,smile,smirk,laugh,surprise,pout,angry,sad,disgust}`). Eyelid fixes:
+   `F_eyeBlink_L/R = {t12/t13:1.10, t28/t29:0.62}` (closes cleanly, no dark gap),
+   `F_eyeSquint_L/R = {t28/t29:0.82, t68/t69:0.62}` (lower-lid-only squint, upper lids stay open),
+   `F_eyeWide` unchanged. Laugh recipe: jawOpen 0.50, lipUpperUp_L 0.36 / _R 0.34, lipLowerDown 0.38,
+   snarl 0.12 (+ smile 0.88, mouthSmile_R 0.08, eyeSquint 0.80 / 0.78). Warp / frownDeep / snarl
+   clamped; jawOpen hard cap 0.75.
+4. **Inner mouth** (built by `v7_face_rig2.py`):
+   - `MouthInterior`: the existing 188 dark lip-pocket polys are assigned material slot 1
+     (`MouthInterior`, dark matte) - one more material slot than Stage 2d (`AvatarDiffuse`, `MouthInterior`).
+   - `FaceTeethUpper`: 5 teeth per side (10) on a narrower arch (A = 22.5, B = 25.5 mm, y0 = -54.2,
+     tmax 1.55) + scalloped upper gum ribbon, rigidly parented to head bone `bone_113`.
+     Widths 8.6/6.6/7.4/6.9/6.6 mm, heights 10.3/8.9/9.8/8.4/7.6 mm, gum `GUM_H = 4.0` mm.
+   - `FaceTeethLower`: 5 teeth per side (10) on arch A = 20.5, B = 22.5, y0 = -52.2, tmax 1.50
+     (lower gums intentionally not built - any lower ribbon read as gum over the lip); parented to
+     helper bone `FACIAL_JawMove`.
+   - `FaceTongue`: wide flat matte loft (25 x 18) skinned `FACIAL_TongueA -> FACIAL_TongueB` under
+     the jaw; rest z ~1564 mm, stays on the mouth floor in laugh.
+   - 3 new deform helper bones under `bone_113`: `FACIAL_JawMove` (TMJ pivot world (0, 0.004, 1.616) m),
+     `FACIAL_TongueA`, `FACIAL_TongueB` -> armature 136 bones total.
+   - Jaw driver: `FACIAL_JawMove.rotation_euler[0] = -0.43 * F_jawOpen.value` (simple expression, works
+     with Python auto-exec disabled). Verified deltas lower teeth d = (0, +5.8, -6.7) / (0, +10.2, -10.7) /
+     (0, +16.1, -15.1) mm at jawOpen 0.30 / 0.50 / 0.75; upper teeth 0.00.
+   - Tooth arch geometry: `Arch.P(t) = (x0 + A sin t, y0 + B(1 - cos t))`, x0 = 3.0 mm; teeth full
+     width along arch + overlap `gaps = -0.12` mm; tooth index `i = idx % len(widths)` (idx 0..4 = +x
+     side = character left, 5..9 = -x side). Upper max buccal x = 28.8 mm right / -22.8 mm left, lower
+     26.4 / -20.4, so smile-open / laugh / surprise corners stay inside the lip opening (dark buccal
+     corridors, no teeth poking at the corners).
+   - Materials: `TeethIvory` #DFD2BD (rough 0.28, sss 0.10, spec 0.42, IOR 1.62); `Gums` #AD6A64
+     (rough 0.30, sss 0.20, spec 0.36); `Tongue` #8E4F52 (rough 0.44, sss 0.18, spec 0.30).
+5. **Bugs fixed while iterating (v10 -> v12):** `make_tooth` multiplied the half-width by an extra 0.5
+   (every tooth was half intended width -> "picket fence" look); `build_teeth` used `% 7` instead of
+   `% len(widths)` (IndexError with 6 teeth). The GUM ribbon is built on both sides via signed arc
+   parameter `tcs = sgn * tc`, upper only. Teeth were reduced 6 -> 5 per side and the arch narrowed
+   (A 24.0 -> 22.5 upper, 21.5 -> 20.5 lower) so the smile-open / surprise corners show no white tooth
+   slivers or pink gum slivers.
+
+### Build / verify
+
+- Build: `blender.exe -b --factory-startup --python v7_face_rig2.py -- texture_work\face_rig\rebuild\test_v5c_m.blend texture_work\face_rig\face_expr_spec2.json texture_work\face_rig\rebuild\test_v5rig.blend`
+  (log `rig2_build.log`: "teeth built: upper verts 2490 (teeth 10 gums 1210), lower verts 1280
+  (teeth 10 gums 0)", "drivers verified: 42 / 42", saved 60.6 MB).
+- Deliverable: `texture_work\face_rig\finalize_facefix.py` renames the packed atlas image
+  `front_diffuse_v7_facefix.png.001` -> `front_diffuse_v7_facefix.png` (filepath `//front_diffuse_v7_facefix.png`,
+  packed) and saves `results\front_textured_v7_facefix.blend`.
+- `v7_face_verify.py -- rebuild\test_v5c_m.blend results\front_textured_v7_facefix.blend`
+  (`verify_final.log`): 136 bones (added `FACIAL_JawMove`, `FACIAL_TongueA`, `FACIAL_TongueB`),
+  Mesh_0 18,439 verts / 36,874 polys, 115 shape keys = Basis + 72 raw targets byte-identical + 42
+  `F_*`, UVs identical, Hair / HairCap / vertex groups identical, materials
+  `['AvatarDiffuse', 'MouthInterior']` (188 polys on slot 1), drivers 42 / 42 valid (SUM),
+  functional control -> key test 5 / 5 with auto-exec disabled, evaluated neutral diff vs
+  `test_v5c_m` = 0.0. Against Stage 2d `front_textured_v7_rebuild.blend` the neutral mesh differs only
+  by W4 lips (326 verts > 0.05 mm, z 1530-1600 mm); images differ as expected (new packed atlas).
+- `v7_face_render.py -- results\front_textured_v7_facefix.blend texture_work\face_rig\expr_final texture_work\face_rig\look_final`
+  (`final_render.log`): reopened file, 42 / 42 valid, driver + panel tests OK, 38 expression close-ups +
+  6 beauty renders. Renders were copied into `results\textured_preview\v7_facefix\`.
+- Probe camera (`render_rig_probe.py`, mouth cam at (0, -0.34, 1.565), lens 150, 900^2): 13 shots per
+  iteration (`probe_v10` ... `probe_v12`), plus teeth-only renders (`render_probe_teethonly.py` ->
+  `probe_v10b`, `probe_v11b`) hiding Mesh_0/Hair.
+
+### Verified look
+
+- Neutral with hair: graded warm skin, softer/less waxy material, lips W4 read; texture / hair
+  silhouette unchanged from Stage 2d.
+- Smile / smirk / soft mixes: eyes narrow via lower lid only (alert upper lids), asymmetric corners;
+  neutral mouth closed, no teeth visible.
+- Laugh: natural upper tooth row under the upper lip, at most ~0.5-1 mm gum edge peeking, corners
+  clean, tongue low/flat on the floor; no lower teeth/fangs showing.
+- jawOpen 0.30 / 0.45: upper teeth band + dark interior; jawOpen 0.75: upper teeth bumps peek under the
+  upper lip, lower teeth hidden behind the lower lip, no tearing.
+- Surprise: dark oval opening, no stray white teeth.
+
+### Remaining limits / not done
+
+- Inner mouth is a stylised approximation: 5+5 teeth, upper gum only, tongue does not protrude or
+  touch the palate, teeth have no individual depth variation beyond arch; no saliva/occlusion shading.
+- Face texture resolution / softness same as Stage 2d (atlas is the TARGET projection), collar / shirt
+  specks on the body atlas unchanged.
+- Stage 3 (body IK / box-control rig, reference-video motion in Cascadeur) not started - next after
+  user confirmation of Stage 2e.
+
+### Scripts (Stage 2e, `texture_work\face_rig\` unless noted)
+
+- `../v7_resculpt_field4.py` - W4 lips displacement; `bake_atlas3.py` - graded atlas bake
+  (`atlas_rebuild3w4gC.png`); `rebuild_pack2.py` - packs atlas into blend (`test_v5c.blend`);
+  `../v7_mat_tweak.py` - skin material + look (`test_v5c_m.blend`).
+- `make_spec2.py` -> `face_expr_spec2.json` - spec v2 generator.
+- `../v7_face_rig2.py` - Stage 2e rig + inner-mouth builder (teeth arch params at lines ~245-275,
+  materials ~445, jaw driver ~594); `finalize_facefix.py` - image rename + save deliverable.
+- Diagnostic probes: `render_rig_probe.py` (13 shots), `render_probe_teethonly.py` (teeth-only),
+  `probe_rim.py`, `probe_ray.py`, `probe_proj.py`, `probe_gaps.py`, `probe_margin.py`,
+  `probe_blendcmp.py`, `probe_collar.py` (unused).
+- `../v7_face_render.py` (38 + 6 renders + driver/panel tests), `../v7_face_verify.py` (structural).
+
+## Stage 2b (v7) - Face texture alignment fix (2026-12-22; superseded by later stages; kept as reference)
 
 **Deliverable:** `results\front_textured_v7_facerig_texfix.blend` (59.4 MB, Blender 4.1,
 compressed). Built from `results\front_textured_v7_facerig.blend` (left untouched, stays as the
@@ -652,6 +770,9 @@ has a real hair volume and a much cleaner, more coherent texture.
 
 | File | What it is |
 |---|---|
+| `front_textured_v7_facefix.blend` | **Stage 2e (latest)**: Stage 2d + W4 lips + graded TARGET atlas + softer skin material + spec v2 (42 `F_*`) + inner mouth (teeth/gums/tongue, jaw/tongue helpers, 136 bones) |
+| `front_textured_v7_rebuild.blend` | Stage 2d: TARGET rebuild (W3 geometry, re-projected atlas, old 34-key rig) - history |
+| `front_textured_v7_resculpt.blend`, `front_textured_v7_facerig_texfix.blend`, `front_textured_v7_facerig.blend`, `front_textured_v7_hair.blend` | Earlier v7 stages (2c, 2b, 2, 1) - history |
 | `front.glb` | Rigged MHR body fitted to `front.png` (original, unposed) ? base |
 | `back.glb`, `right.glb`, `left.glb`, `three_quarter_left.glb` | Same rig fitted to each other photo |
 | `front_textured.glb` | **v5**: upright rig + straightened posture + soft-blended 4096? atlas + protruding `Hair` mesh (1024? hair atlas) |
