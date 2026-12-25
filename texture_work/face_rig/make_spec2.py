@@ -56,20 +56,26 @@ K("F_eyeBlink_R",    {"t13": 1.10, "t29": 0.62})
 K("F_eyeSquint_L",   {"t28": 0.82, "t68": 0.62})
 K("F_eyeSquint_R",   {"t29": 0.82, "t69": 0.62})
 # alert wide eye: upper lid up ~+4.5 mm, lower lid down relative (net +1.5 mm)
-K("F_eyeWide_L",     {"t68": 1.20, "t20": 0.50, "t28": -0.25})
-K("F_eyeWide_R",     {"t69": 1.20, "t21": 0.50, "t29": -0.25})
+K("F_eyeWide_L",     {"t68": 1.15})   # v8: eyelid-only widening (no t20/t21 eyeball stretch, no negative t28/29)
+K("F_eyeWide_R",     {"t69": 1.15})
 
 # ---------------------------------------------------------------- mouth
-K("F_mouthSmile",    {"t32": 0.95, "t33": 0.95, "t4": 0.15, "t5": 0.15})
-K("F_mouthSmile_L",  {"t32": 1.0, "t4": 0.18})
-K("F_mouthSmile_R",  {"t33": 1.0, "t5": 0.18})
-K("F_mouthSmirk_L",  {"t50": 1.0, "t10": 0.35, "t4": 0.12})
-K("F_mouthSmirk_R",  {"t52": 1.0, "t11": 0.35, "t5": 0.12})
+# v8 smile: less outer stretch (t42/43), add corner lift (t50/52) + cheek raise (t58/59) -> lifted, not wide
+K("F_mouthSmile_L",  {"t32": 0.85, "t10": 0.25, "t50": 0.15, "t58": 0.20, "t4": 0.18})
+K("F_mouthSmile_R",  {"t33": 0.85, "t11": 0.25, "t52": 0.15, "t59": 0.20, "t5": 0.18})
+# v8 smirk: strong one-sided corner lift + corner pull + upper-lip raise (t70/71) + nasolabial/cheek (t58/59)
+K("F_mouthSmirk_L",  {"t50": 0.55, "t32": 0.20, "t10": 0.35, "t70": 0.15, "t58": 0.25, "t4": 0.12})
+K("F_mouthSmirk_R",  {"t52": 0.55, "t33": 0.20, "t11": 0.35, "t71": 0.15, "t59": 0.25, "t5": 0.12})
 K("F_mouthFrown",    {"t30": 0.50, "t31": 0.50, "t32": -0.22, "t33": -0.22})
 K("F_mouthFrownDeep",{"t30": 0.90, "t31": 0.90, "t32": -0.45, "t33": -0.45, "t8": 0.25, "t0": 0.25, "t1": 0.25, "t27": 0.12})
 K("F_mouthPucker",   {"t27": 1.0, "t6": 0.60, "t7": 0.60, "t50": 0.12, "t52": 0.12})
 K("F_mouthWarp_L",   {"t56": 1.0})
 K("F_mouthWarp_R",   {"t57": 1.0})
+# v9 (Gemini round-2 advice): dedicated cheek-apple / dimple controls so smiles can be layered like Faceit
+K("F_cheekSquint_L", {"t4": 1.0})                  # raw t4 = cheek apple push + lower-lid rise
+K("F_cheekSquint_R", {"t5": 1.0})
+K("F_mouthDimple_L", {"t2": 0.55, "t6": 0.45, "t50": 0.20})   # corner forward + inward tuck + slight lift
+K("F_mouthDimple_R", {"t3": 0.55, "t7": 0.45, "t52": 0.20})
 
 # ---------------------------------------------------------------- lips
 K("F_lipPress",      {"t50": 0.28, "t52": 0.28, "t51": 0.28, "t53": 0.28, "t6": 0.60, "t7": 0.60, "t8": 0.12})
@@ -85,24 +91,41 @@ K("F_jawOpen",       {"t24": 1.0})
 
 # ---------------------------------------------------------------- real-Louis presets (composite recipes)
 # viewer-side recipes mapped to anatomical controls (.L = character left = viewer right)
+# v9 smile target (Gemini round-2 advice, validated against the Nano-Banana edit nano_smile_target.png):
+#   mouthSmile_L/R .62/.65 (slight asymmetry), cheek apple .55, eye squint .45, dimple .35, lip press .22, nose sneer .10
+SMILE_TARGET = collections.OrderedDict([
+    ("mouthSmile_L", 0.78), ("mouthSmile_R", 0.82),
+    ("cheekSquint_L", 0.85), ("cheekSquint_R", 0.85),
+    ("eyeSquint_L", 0.45), ("eyeSquint_R", 0.45),
+    ("mouthDimple_L", 0.60), ("mouthDimple_R", 0.60),
+    ("lipPress", 0.14),
+    ("snarl_L", 0.10), ("snarl_R", 0.10),
+])
+# the combined "smile" slider now IS the target smile at 1.0 (so 10_smile = preset smile)
+recipe_key("F_mouthSmile", SMILE_TARGET)
 RECIPES = collections.OrderedDict([
     ("F_expr_neutral",  {"eyeSquint_L": 0.08, "eyeSquint_R": 0.08, "mouthSmile": 0.05}),
-    ("F_expr_smile",    {"mouthSmile_R": 0.70, "mouthSmile_L": 0.62, "eyeSquint_L": 0.35, "eyeSquint_R": 0.35,
-                         "browRaise_L": 0.10, "browRaise_R": 0.10, "lipPress": 0.10}),
-    ("F_expr_smirk",    {"mouthSmirk_R": 0.65, "mouthSmirk_L": 0.45, "mouthSmile": 0.30, "lipPress": 0.20,
-                         "eyeSquint_L": 0.35, "eyeSquint_R": 0.25, "browRaise_L": 0.12, "browDown_R": 0.08}),
-    ("F_expr_laugh",    {"mouthSmile": 0.88, "mouthSmile_R": 0.08, "eyeSquint_L": 0.80, "eyeSquint_R": 0.78,
-                         "jawOpen": 0.50, "lipUpperUp_L": 0.36, "lipUpperUp_R": 0.34, "lipLowerDown": 0.38, "snarl": 0.12}),
-    ("F_expr_surprise", {"browInnerUp": 0.65, "browOuterUp_L": 0.40, "browOuterUp_R": 0.40, "eyeWide_L": 0.45,
-                         "eyeWide_R": 0.45, "jawOpen": 0.42, "mouthPucker": 0.50}),
-    ("F_expr_pout",     {"browInnerUp": 0.45, "mouthPucker": 0.55, "lipLowerDown": 0.12, "lipPress": 0.15,
-                         "mouthFrown": 0.20, "eyeWide_L": 0.15, "eyeWide_R": 0.15}),
-    ("F_expr_angry",    {"browDown_L": 0.80, "browDown_R": 0.80, "eyeSquint_L": 0.35, "eyeSquint_R": 0.35,
-                         "lipPress": 0.40, "mouthFrown": 0.30, "snarl_L": 0.15, "snarl_R": 0.15}),
-    ("F_expr_sad",      {"browInnerUp": 0.60, "mouthFrown": 0.40, "lipPress": 0.15, "mouthPucker": 0.10,
-                         "eyeWide_L": 0.10, "eyeWide_R": 0.10}),
-    ("F_expr_disgust",  {"snarl_L": 0.40, "snarl_R": 0.32, "browDown": 0.30, "eyeSquint_L": 0.30, "eyeSquint_R": 0.30,
-                         "lipPress": 0.20, "mouthFrown": 0.20}),
+    ("F_expr_smile",    dict(SMILE_TARGET)),
+    ("F_expr_smirk",    {"mouthSmirk_R": 0.60, "mouthSmirk_L": 0.08, "mouthSmile_L": 0.12,
+                         "eyeSquint_L": 0.22, "eyeSquint_R": 0.20, "browRaise_L": 0.10}),
+    ("F_expr_laugh",    {"mouthSmile_L": 0.90, "mouthSmile_R": 0.90, "eyeBlink_L": 0.90, "eyeBlink_R": 0.90,
+                         "jawOpen": 0.58, "lipUpperUp_L": 0.42, "lipUpperUp_R": 0.40, "lipLowerDown": 0.18,
+                         "eyeSquint_L": 0.18, "eyeSquint_R": 0.18, "browRaise_L": 0.12, "browRaise_R": 0.12,
+                         "cheekSquint_L": 0.88, "cheekSquint_R": 0.88, "snarl": 0.22,
+                         "mouthDimple_L": 0.25, "mouthDimple_R": 0.25, "browDown_L": 0.12, "browDown_R": 0.12}),
+    ("F_expr_surprise", {"browInnerUp": 0.70, "browOuterUp_L": 0.60, "browOuterUp_R": 0.60,
+                         "eyeWide_L": 0.90, "eyeWide_R": 0.90, "jawOpen": 0.60, "mouthPucker": 0.32,
+                         "lipUpperUp_L": 0.18, "lipUpperUp_R": 0.18, "lipLowerDown": 0.20}),
+    ("F_expr_pout",     {"browInnerUp": 0.55, "browDown_L": 0.10, "browDown_R": 0.10,
+                         "mouthPucker": 0.85, "lipLowerDown": 0.12, "lipPress": 0.18, "mouthFrown": 0.55,
+                         "eyeWide_L": 0.18, "eyeWide_R": 0.18, "eyeSquint_L": 0.18, "eyeSquint_R": 0.18}),
+    ("F_expr_angry",    {"browDown_L": 0.85, "browDown_R": 0.85, "eyeSquint_L": 0.42, "eyeSquint_R": 0.42,
+                         "lipPress": 0.45, "mouthFrown": 0.65, "snarl_L": 0.18, "snarl_R": 0.18,
+                         "lipUpperUp_L": 0.15, "lipUpperUp_R": 0.15}),
+    ("F_expr_sad",      {"browInnerUp": 0.62, "mouthFrown": 0.40, "lipPress": 0.15, "mouthPucker": 0.10,
+                         "eyeWide_L": 0.12, "eyeWide_R": 0.12, "eyeSquint_L": 0.10, "eyeSquint_R": 0.10}),
+    ("F_expr_disgust",  {"snarl_L": 0.42, "snarl_R": 0.34, "browDown": 0.35, "eyeSquint_L": 0.35, "eyeSquint_R": 0.35,
+                         "lipPress": 0.22, "mouthFrown": 0.22}),
 ])
 for name, rec in RECIPES.items():
     raw = recipe_key(name, rec)
@@ -141,7 +164,11 @@ GROUPS = [
         ["frownDeep", "Frown deep", "F_mouthFrownDeep"],
         ["pucker", "Pucker", "F_mouthPucker"],
         ["warp.L", "Warp L (defect probe)", "F_mouthWarp_L"],
-        ["warp.R", "Warp R (defect probe)", "F_mouthWarp_R"]]},
+        ["warp.R", "Warp R (defect probe)", "F_mouthWarp_R"],
+        ["cheek.L", "Cheek apple L", "F_cheekSquint_L"],
+        ["cheek.R", "Cheek apple R", "F_cheekSquint_R"],
+        ["dimple.L", "Dimple L (corner tuck)", "F_mouthDimple_L"],
+        ["dimple.R", "Dimple R (corner tuck)", "F_mouthDimple_R"]]},
     {"bone": "FACIAL_Lips", "title": "Lips", "z": 1.556, "controls": [
         ["press", "Press", "F_lipPress"],
         ["upperLip.L", "Upper lip up L", "F_lipUpperUp_L"],

@@ -1,0 +1,39 @@
+Gemini (consult_v7_pairs.jpg / consult_v7_mouth.jpg / consult_v7_eyes.jpg) advice, 2026-12-25:
+
+1. Top 5 issues:
+- Missing lash line / crease / crinkles on closed & squinting eyes (laugh, blink R, wink+smirk read as smooth flesh domes).
+- Flat opaque slab inside mouth cavity (surprise, 34 smile-open, jawOpen): needs deep dark cavity with tongue volume, no beige plane.
+- Over-wide, un-curved dental arch and gum-line clipping (laugh, 36 3q): blocky denture band + triangular corner voids.
+- Under-driven upper face (surprise/pout/angry): recruit brow, glabella, nasolabial fold, lower lid.
+- Jaw/neck drag and collar texture seams (not priority for rig).
+
+2. Laugh:
+- Upper arch: central incisors tallest/widest 1.0/1.0; lateral 0.75-0.8 width, 0.85-0.9 height; canines slightly narrower/pointier; premolars curve back.
+- Show ~1-2 mm scalloped attached gingiva above centrals/laterals, taper to 0 at canines/premolars.
+- Lower incisors mostly tucked in smile / 34; only top 2-4 mm visible in extreme laugh/jawOpen, recessed lingual.
+- Enamel warm off-white #EAE4D8-#F2ECE1, rough 0.18-0.28, micro striations bump 0.03-0.06; darken interproximal/gingival sulcus 0.25-0.45.
+- Gums dusty rose #B86B6B-#C97A78, rough 0.35-0.45, subtle SSS.
+- Interior dark maroon-brown to near black #1A0708-#090405; tongue dorsal fills ~60-70% floor.
+- Fix: cavity/tongue occluder keyed to jawOpen/laugh; corner-tuck corrective for gum ends; cavity AO multiplier.
+
+3. Surprise:
+- Beige strip = flat inner geometry catching light with no dark throat depth behind.
+- Recipe: jawOpen more than mouth_open_top; pucker/funnel 0.35-0.55 -> vertical oval; show clean upper incisor arc (1-2mm gum), dark recessed interior, lower teeth obscured unless wide.
+- Pair browInnerUp + browOuterUp (slight natural arch) + eyelid-only widening; never scale eyeball mesh.
+
+4. Closed eyes / blink / laugh / wink:
+- Lash-line strip highest impact: crisp curved dark-brown/charcoal (#141010-#1E1716) on upper lid margin, thinner softer lower hint, thicker toward outer third.
+- Lid crease/fold shadow; lower-lid crescent/puff in laugh/squint; 2-3 crow's-feet creases strongest at laugh/wink.
+- Robust: thin lash ribbon mesh following lid margin with same deformation as lid; shader crease/wrinkle mask driven by eyeClose/squint/laugh.
+
+5. Smirk / wink+smirk / smile:
+- 32 & 13 read as slight shift/tension, not smirk; winking eye lacks cheek/brow commitment.
+- smile / 31 too much lateral width vs upward lift.
+- Soft smile: cornerPull 0.35-0.45 + cornerUp 0.25-0.35 + cheekRaiser 0.20-0.30, low outer stretch.
+- Smirk: asymmetric cornerUp_L 0.45-0.60 + cornerPull_L 0.15-0.25 + upperLipRaise_L 0.15-0.25 + nasolabial_L 0.25, opposite <0.10.
+- Wink+smirk: smirk + eyeBlink_R 0.95-1.0 + cheekRaiser_R 0.45-0.65 + browLower_R 0.15-0.20.
+
+6. Top 3 priorities:
+- Mouth interior + dental shading/arch (dark cavity + tongue occluder + scalloped gums/gaps + remove beige slab).
+- Real curved lash-line geometry + crease/wrinkle driven with lid deformation.
+- Rebalance expression combos + eyelid-only eye widening (funnel/oval surprise, stronger brow/cheek coupling, cheekRaiser smile/wink, remove eyeball scaling).

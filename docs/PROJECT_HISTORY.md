@@ -1,9 +1,10 @@
 # Local rigged 3D human — SAM 3D Body / MHR pipeline
 
-Status date: 2026-12-24 (Stage 2e "facefix" delivered - graded TARGET atlas + softer skin material,
-42-key expression spec v2 with real-Louis eyelid/laugh recipes, inner-mouth geometry: upper/lower
-teeth, upper gums, tongue, jaw/tongue helper bones and drivers; awaiting user confirmation; Stage 3
-body IK not started)
+Status date: 2026-12-25 (Stage 2e v2 / `facerig_v8` delivered - Gemini + Nano Banana guided
+expression de-creepification: mouth cavity (no slab), teeth/gums rebuilt, upper-lash ribbons,
+smile / soft-smile / open-smile / laugh / surprise / wink+smirk rebalanced, new cheek-apple + dimple
+controls and sculpted `F_smileFix`; friend's hair parked, old procedural hair kept. Awaiting user
+confirmation; Stage 3 body IK not started)
 Machine: RTX 4060 Laptop (8 GB VRAM), 16 GB RAM, Windows
 
 ## What this is
@@ -12,7 +13,81 @@ A fully local, free pipeline that turns the five studio photos in `photos\` into
 rigged 3D human models using Meta's **SAM 3D Body** (MHR body representation),
 running inside a private ComfyUI install. TRELLIS Studio was fully removed earlier.
 
-## Stage 2e (v7) - "facefix": graded TARGET look, expression spec v2, inner mouth + jaw/tongue rig (latest deliverable, 2026-12-24)
+## Stage 2e v2 (`facerig_v8`) - expression de-creepification with Gemini + Nano Banana (latest deliverable, 2026-12-25)
+
+**Deliverable:** `results\front_textured_v7_facerig_v8.blend` (67.8 MB, Blender 4.1, compressed).
+Built from `texture_work\face_rig\rebuild\test_v4.blend` + `texture_work\face_rig\face_expr_spec2.json`
+by `v7_face_rig2.py` (Claude's `facerig_v7_scripts.zip` patched in place; originals backed up in
+`texture_work\face_rig\backup_claude_v7_orig\`). All previously accepted files untouched, including
+the Claude v7 baseline `results\front_textured_v7_facerig_v7.blend`.
+
+**Why:** Stage 2e v1 (`front_textured_v7_facefix.blend`) was rejected on expression details only -
+teeth looked rotten, smile/smirk/wink+smirk read as "vampire", laugh/smirk muscles weird, surprise
+eyes stretched. The model itself was judged fine.
+
+**Consultation trail** (all saved):
+- `texture_work\face_rig\gemini_v7_advice.txt` - Gemini critique of Claude v7 renders (top-3
+  priorities: mouth interior/teeth, lash line, expression/eyelid rebalance).
+- `texture_work\face_rig\gemini_v8_advice.txt` + `gemini_v8_advice_round3.txt` - Gemini round-2/3
+  art-direction on v8/v9: cheek-apple lift + dimple tuck + lip press for the smile, relaxed Duchenne
+  eyes, laugh/surprise/wink weight fixes, and hair guidance for our old procedural hair (shape first:
+  fringe break-up, crown +2 cm, gradient #2E1E2B -> #6E4B68 -> #9A7491).
+- `texture_work\face_rig\expr_v8\nano_smile_target.png` - Nano Banana 3 (inside the Gemini app) edit
+  of our 10_smile render into the warm closed-lip smile target we matched; comparison strip
+  `expr_v8\consult_v9_smile.jpg` (TARGET | Nano Banana edit | ours) and `consult_v8_faces.jpg`.
+
+**What changed vs Claude v7 / v8 first pass:**
+1. **Mouth interior.** `MouthGap` transparent curtain removed; the 68 pure lip-pocket "gap" verts are
+   shifted +45 mm in Y in every key, and the 188 cavity faces use opaque dark `MouthInterior` - no
+   beige slab, no corner holes. Eye `_eye` faces (46) keep a transparent `EyeOverlay` material
+   (slot 2, CLIP) so the static iris patch shows through - slot order `[AvatarDiffuse, MouthInterior, EyeOverlay]`.
+2. **Teeth / gums / tongue.** Narrower parabolic arches (upper A=21.5 B=26.0, lower A=19.5 B=23.0),
+   tooth widths x0.87, contact at incisal edge / narrow cervix (gaps 0.12), scalloped gum margins
+   with hidden roots, upper teeth z+0.8 / lower z-5.6, enamel `DED3C0` rough 0.30, gums `B96C6B`,
+   tongue `8C4449` resting on the cavity floor.
+3. **`FaceLashes`** - dedicated upper-lid ribbon object (2 ribbons x 38 samples, rest from ray-cast
+   on non-eye skin, `LashUpper` #1A1011), rebuilt per `F_*` key via per-key BVH ray-cast, drivers
+   copied from Mesh_0, rigidly parented to `bone_113`. Lower ribbon disabled.
+4. **Expression spec v2 -> v9c** (`make_spec2.py`): 46 controls now. Added `F_cheekSquint_L/R`
+   (raw t4/t5) and `F_mouthDimple_L/R` (t2/t6 + lift) so smiles layer like Faceit. New recipes
+   (viewer-side; `.L` = character left):
+   - `smile` slider / preset = smile.L .78, smile.R .82, cheekSquint .85/.85, eyeSquint .45/.45,
+     dimple .60/.60, lipPress .14, noseSneer .10 (+ additive `F_smileFix` x1.35: corners +1.5 mm up,
+     nasolabial fold +1.2 mm in, cheek apple +1.0 mm out).
+   - `31_mix_smile_soft` = smile .78/.80, cheek .58, squint .40, dimple .30, press .15, jaw .06.
+   - `32_mix_wink_smirk` / `WINK_SMIRK` = blink.R .95, cheek.R .92, squint.R .65, browDown.R .22,
+     smirk.L 1.00, smile.L .35, cheek.L .52, dimple.L .40, upperLip.L .12.
+   - `34_mix_smile_open` = smile .92/.95, cheek .72, squint .62, dimple .28, upperLip .36, lowerLipDown .18, jaw .36.
+   - `laugh` preset = mouthSmile_L/R .90, blink .90/.90, jaw .58, cheek .88, snarl .22, dimple .25,
+     browDown .12, upperLip .42/.40, lowerLipDown .18, squint .18, browRaise .12 (+ `F_laughFix`).
+   - `surprise` preset = browInnerUp .70, browOuterUp .60/.60, eyeWide .90/.90, jaw .60, pucker .32,
+     upperLip .18, lowerLipDown .20. Pout/angry/sad/disgust augmented earlier.
+5. **Verification** (`v7_face_verify.py`, log `texture_work\face_rig\verify_v8.log`): 136 bones (+3
+   helper bones `FACIAL_JawMove/TongueA/TongueB`), Mesh_0 18,439 verts / 36,874 polys unchanged,
+   slots AvatarDiffuse 36,640 / MouthInterior 188 / EyeOverlay 46 faces, 121 keys = Basis + 72 raw +
+   48 `F_*`, 48/48 drivers valid (SUM + AVERAGE), FaceLashes 152 verts / 74 faces / 49 keys / 48
+   drivers (48 valid), 5/5 functional driver test, Hair/HairCap/UVs/images identical to source.
+6. **Hair.** The friend's `Louis_VII.blend` grooms were appended and fitted on top of v8
+   (`texture_work\face_rig\add_hair_v8.py`) but the user rejected the shape ("airplane head"), so the
+   experiment is parked at `texture_work\face_rig\hair_append_test\PARKED_v8_friendhair.blend`
+   (renders in `look_v8_hair\`, fit sheets `hair_append_test\fit*\fit_sheet*.jpg`). The deliverable
+   keeps our **old procedural hair** (`Hair` 1,371,384 verts / `HairCap`, untouched, visible) and its
+   painted dark undercut. Gemini's hair fix list for the old hair is saved for a future hair pass.
+
+**Rebuild / re-render commands** (from `C:\Users\user\AvatarProject`):
+```
+& 'C:\Program Files\Blender Foundation\Blender 4.1\blender.exe' -b --factory-startup --python v7_face_rig2.py -- texture_work\face_rig\rebuild\test_v4.blend texture_work\face_rig\face_expr_spec2.json results\front_textured_v7_facerig_v8.blend > texture_work\face_rig\claude_v8_build.log 2>&1
+& 'C:\Program Files\Blender Foundation\Blender 4.1\blender.exe' -b --factory-startup --python v7_face_render.py -- 'C:\Users\user\AvatarProject\results\front_textured_v7_facerig_v8.blend' 'C:\Users\user\AvatarProject\texture_work\face_rig\expr_v8' 'C:\Users\user\AvatarProject\texture_work\face_rig\look_v8'
+```
+(Render paths must be absolute - relative paths land in `C:\texture_work\...`.) Sheets:
+`texture_work\face_rig\expr_v8\sheets\{sheet_1..4,look_sheet,big_*,mouth_zoom_v8}.jpg`,
+`expr_v8\consult_v8_faces.jpg`, `expr_v8\consult_v9_smile.jpg`.
+
+**Not done yet:** hair restyle/colour pass on the old procedural hair (Gemini's advice saved),
+true 3D depth (FaceBuilder trial expired - do not touch its licensing state), friend's AI access to
+the private handoff repo, Stage 3 body IK.
+
+## Stage 2e (v7) - "facefix": graded TARGET look, expression spec v2, inner mouth + jaw/tongue rig (2026-12-24)
 
 **Deliverable:** `results\front_textured_v7_facefix.blend` (60.6 MB, Blender 4.1, compressed).
 Built from Stage 2d `results\front_textured_v7_rebuild.blend` (left untouched, stays as history).
@@ -770,7 +845,9 @@ has a real hair volume and a much cleaner, more coherent texture.
 
 | File | What it is |
 |---|---|
-| `front_textured_v7_facefix.blend` | **Stage 2e (latest)**: Stage 2d + W4 lips + graded TARGET atlas + softer skin material + spec v2 (42 `F_*`) + inner mouth (teeth/gums/tongue, jaw/tongue helpers, 136 bones) |
+| `front_textured_v7_facerig_v8.blend` | **Stage 2e v2 (latest deliverable, 2026-12-25)**: Claude v7 + dark mouth interior (slab removed), rebuilt teeth/gums/tongue, `FaceLashes` lash ribbons, `EyeOverlay`, 46-control spec v9c (cheek/dimple keys, `F_smileFix`, rebalanced smile/laugh/surprise/wink), old procedural hair kept |
+| `front_textured_v7_facerig_v7.blend` | Claude's v7 baseline (untouched) |
+| `front_textured_v7_facefix.blend` | Stage 2e v1 (2026-12-24): Stage 2d + W4 lips + graded TARGET atlas + softer skin material + spec v2 (42 `F_*`) + inner mouth (teeth/gums/tongue, jaw/tongue helpers, 136 bones) - rejected on expressions, kept as history |
 | `front_textured_v7_rebuild.blend` | Stage 2d: TARGET rebuild (W3 geometry, re-projected atlas, old 34-key rig) - history |
 | `front_textured_v7_resculpt.blend`, `front_textured_v7_facerig_texfix.blend`, `front_textured_v7_facerig.blend`, `front_textured_v7_hair.blend` | Earlier v7 stages (2c, 2b, 2, 1) - history |
 | `front.glb` | Rigged MHR body fitted to `front.png` (original, unposed) ? base |

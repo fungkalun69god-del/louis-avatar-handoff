@@ -1,0 +1,78 @@
+Gemini (gemini.google.com, chat "3D Avatar Likeness Critique") — v8 advice, 2026-12-25
+Inputs: consult_v8_faces.jpg, consult_v8_hair.jpg, louis_signature_expressions.png
+
+A. SMILE DIAGNOSIS (10_smile, 31_mix_smile_soft, 34_mix_smile_open vs. target)
+
+Zero cheek-apple / cheekSquint lift: Your 10_smile recipe only drives mouthSmile_L/R (0.32) + eyeSquint_L/R (0.20) with no cheekSquint_L/R or mouthDimple_L/R. In Louis's target smile, the entire mid-face pushes up into a rounded cheek apple that narrows the lower eye opening from underneath. Without it, the mouth smiles while the upper face stares blankly—classic "mask smile" creepiness.
+
+Wide, flat lip pull instead of tucked upward arc: The corners pull outward/laterally more than upward, stretching the vermilion thin and flat rather than lifting and rolling the corners up into the cheeks.
+
+No dimple / corner-compression or subtle lower-lip press: Target Louis's closed-lip smile has distinct corner tucking (mouthDimple), gentle lip press/tension, and a slight upward push of the chin/mental pad. Your 10_smile and 31_mix_smile_soft look slack and slightly rubbery.
+
+Eyes aren't actually smiling (Duchenne deficit): Even at eyeSquint 0.55 in 31/34, the lower eyelid isn't rising enough to create that warm crescent compression under the iris.
+
+B. SMILE FIX (exact weights + geometric additions)
+
+10_smile (closed-lip target match)
+- mouthSmile_L/R: 0.32 -> 0.62 / 0.65 (slight asymmetry feels alive)
+- cheekSquint_L/R: 0.00 -> 0.55 / 0.55
+- eyeSquint_L/R: 0.20 -> 0.45 / 0.45
+- mouthDimple_L/R: 0.00 -> 0.35 / 0.35
+- mouthPress_L/R: 0.00 -> 0.22 / 0.22
+- mouthStretch_L/R: keep 0.00-0.05 (don't pull flat/wide)
+- noseSneer_L/R: 0.00 -> 0.10 / 0.10 (tiny mid-face lift)
+- jawOpen: 0.00
+
+31_mix_smile_soft
+- mouthSmile_L/R: 0.60 -> 0.55 / 0.58
+- cheekSquint_L/R: 0.00 -> 0.45 / 0.45
+- eyeSquint_L/R: 0.55 -> 0.40 / 0.40
+- mouthDimple_L/R: 0.00 -> 0.25 / 0.25
+- mouthPress_L/R: 0.00 -> 0.15 / 0.15
+- jawOpen: 0.12 -> 0.06 (barely parted, softer)
+- lipsPart: 0.00 -> 0.12
+
+34_mix_smile_open
+- mouthSmile_L/R: 0.90 -> 0.82 / 0.85
+- cheekSquint_L/R: 0.00 -> 0.72 / 0.72
+- eyeSquint_L/R: 0.55 -> 0.62 / 0.62
+- mouthDimple_L/R: 0.00 -> 0.28 / 0.28
+- mouthUpperUp_L/R: 0.15 -> 0.28 / 0.28
+- mouthLowerDown_L/R: 0.00 -> 0.18 / 0.18
+- jawOpen: 0.42 -> 0.36
+
+Geometric shape-key tweaks (if still flat after weights):
+- Pull the mouth corners +2.5 to +3.5 mm up and +1.5 to +2.0 mm back/in (along the dental arch) instead of purely sideways.
+- Push the lower eyelid crescent +1.5 to +2.0 mm up and +1.0 mm forward under cheekSquint.
+- Add a nasolabial crease corrective key (inward -1.2 to -1.8 mm along the alar-to-corner curve, paired with +1.5 mm outward bulge on the cheek apple just lateral to it) driven by max(mouthSmile, cheekSquint).
+
+C. LAUGH, SURPRISE & WINK+SMIRK (pass/fail + weight fixes)
+
+26_laugh — Partial PASS (big improvement on mouth interior & lashes; still slightly flat in cheeks/brows)
+- Add cheekSquint_L/R: 0.85, noseSneer_L/R: 0.22, mouthDimple_L/R: 0.25, browDown_L/R: 0.12 (subtle outer-brow dip from heavy squinting).
+- Slightly pull jawOpen up to 0.55-0.62 if aiming for the full energy of target laugh.
+
+27_surprise — FAIL on intensity & lip rounding (interior cavity is fixed, great!)
+- jawOpen: increase to 0.58-0.68
+- mouthPucker: 0.38-0.48 (rounds the opening into a vertical "O/oh!" instead of a flat oval)
+- mouthUpperUp_L/R: 0.18, mouthLowerDown_L/R: 0.20
+- eyeWide_L/R: 0.75-0.85 (eyelid-only, no eyeball scale)
+- browInnerUp: 0.65-0.75, browOuterUp_L/R: 0.55-0.65
+
+32_mix_wink_smirk — Partial PASS (good wink closure now; smirk side still under-committed)
+- On the wink side: eyeBlink 0.95, cheekSquint 0.70, eyeSquint 0.65, browDown 0.22.
+- On the smirk side: mouthSmile 0.62, mouthDimple 0.40, cheekSquint 0.40, mouthUpperUp 0.12. Keep opposite mouth corner <0.10.
+
+D. HAIR (fixing our old procedural hair, Panel 2 — ditch the friend's groom)
+
+What's wrong in Panel 2: The fringe ends in a thick, straight horizontal shelf ("bowl cut / cap" line) sitting too high and dense across the forehead; top/crown lacks layered height and separation; the color is a flat, slightly magenta-pink plastic wash instead of Louis's muted dusty violet with darker roots and crisp specular strands.
+
+Concrete procedural parameters to hit the target:
+- Crown & top lift: Add +1.8 to +2.5 cm vertical volume at the crown/mid-top with slight tousled lift rather than flat dome compression.
+- Fringe length & break-up: Extend center/side bangs +1.5 to +2.5 cm so tips graze just above the eyebrow arch / outer brow, then randomize tip lengths by +/-1.2 cm into 6-8 wispy, slightly separated V-clumps angled gently inward/downward so forehead skin peeks through the gaps.
+- Sides & temples: Taper sides neatly down into tight 1.2-2.0 cm temple/sideburn transitions hugging the ear line—no mushroom flare above the ears.
+- Color (HSV / Hex): Shift away from flat bright magenta toward dusty muted plum-violet:
+  - Root / AO shadow (bottom 20-30%): #2E1E2B (HSV: ~310 deg, 34%, 18%)
+  - Mid-length base: #6E4B68 (HSV: ~310 deg, 32%, 43%)
+  - Tip / highlight strands: #9A7491 (HSV: ~314 deg, 25%, 60%)
+- Shader / texture: Raise anisotropy/specular flow along strands, add subtle Color Variation (0.12-0.18) per clump/strand, lower base roughness slightly (0.32-0.40), and use a thin translucent/backlight coat so the hair doesn't read as a solid matte helmet under your 3/4 EEVEE key light.

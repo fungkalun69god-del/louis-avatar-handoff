@@ -128,4 +128,16 @@ arm.pose.bones["FACIAL_Mouth"]["smile"] = 1.0; arm.update_tag(); bpy.context.vie
 d = np.linalg.norm(ev() - r0, axis=1); mv = d > 0.0002
 R = r0.reshape(-1, 3)[mv]
 print("smile moved region bbox: x[%.3f,%.3f] y[%.3f,%.3f] z[%.3f,%.3f] (face only)" % (R[:, 0].min(), R[:, 0].max(), R[:, 1].min(), R[:, 1].max(), R[:, 2].min(), R[:, 2].max()))
+# ---- v8 extras: material slots, lash ribbons
+miB = B["mat_index"]
+print("v8 material slots:", B["obj_mats"], "| faces per slot:", {B["obj_mats"][i]: int((miB == i).sum()) for i in range(len(B["obj_mats"]))})
+las = bpy.data.objects.get("FaceLashes")
+if las is not None:
+    lk = las.data.shape_keys
+    ldr = lk.animation_data.drivers if lk.animation_data else []
+    print("FaceLashes: verts %d faces %d materials %s bones/parent %s/%s keys %d drivers %d valid %d"
+          % (len(las.data.vertices), len(las.data.polygons), [m.name for m in las.data.materials],
+             las.parent.name if las.parent else None, las.parent_bone, len(lk.key_blocks), len(ldr), sum(d.driver.is_valid for d in ldr)))
+else:
+    print("FaceLashes: ABSENT")
 print("VERIFY DONE")

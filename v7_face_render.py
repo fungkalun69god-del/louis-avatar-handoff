@@ -97,11 +97,12 @@ EXPRS = [
     ("28_angry", [(P, "angry", 1.0)]),
     ("29_sad", [(P, "sad", 1.0)]),
     ("30_disgust", [(P, "disgust", 1.0)]),
-    ("31_mix_smile_soft", [(M, "smile", 0.7), (E, "squint.L", 0.6), (E, "squint.R", 0.6), (J, "open", 0.15)]),
-    ("32_mix_wink_smirk", [(E, "blink.R", 1.0), (M, "smirk.L", 0.85), (B, "raise.R", 0.7)]),
+    ("31_mix_smile_soft", [(M, "smile.L", 0.78), (M, "smile.R", 0.80), (M, "cheek.L", 0.58), (M, "cheek.R", 0.58), (E, "squint.L", 0.40), (E, "squint.R", 0.40), (M, "dimple.L", 0.30), (M, "dimple.R", 0.30), (L, "press", 0.15), (J, "open", 0.06)]),
+    ("32_mix_wink_smirk", [(E, "blink.R", 0.95), (M, "cheek.R", 0.92), (E, "squint.R", 0.65), (B, "down.R", 0.22), (M, "smirk.L", 1.00), (M, "smile.L", 0.35), (M, "cheek.L", 0.52), (M, "dimple.L", 0.40), (L, "upperLip.L", 0.12)]),
     ("33_mix_annoyed", [(B, "down", 0.8), (M, "frown", 0.7), (L, "press", 0.5), (M, "warp.L", 0.3)]),
-    ("34_mix_smile_open", [(M, "smile", 0.9), (J, "open", 0.45), (E, "squint.L", 0.5), (E, "squint.R", 0.5)]),
+    ("34_mix_smile_open", [(M, "smile.L", 0.92), (M, "smile.R", 0.95), (M, "cheek.L", 0.72), (M, "cheek.R", 0.72), (E, "squint.L", 0.62), (E, "squint.R", 0.62), (M, "dimple.L", 0.28), (M, "dimple.R", 0.28), (L, "upperLip.L", 0.36), (L, "upperLip.R", 0.36), (L, "lowerLip.down", 0.18), (J, "open", 0.36)]),
 ]
+WINK_SMIRK = [(E, "blink.R", 0.95), (M, "cheek.R", 0.92), (E, "squint.R", 0.65), (B, "down.R", 0.22), (M, "smirk.L", 1.00), (M, "smile.L", 0.35), (M, "cheek.L", 0.52), (M, "dimple.L", 0.40), (L, "upperLip.L", 0.12)]
 
 # ---- expression close-ups (hair hidden so brows / lids are fully visible)
 for h in hair:
@@ -133,7 +134,7 @@ def orbit2(az_deg):
     return (math.sin(a) * D2, -0.02 - math.cos(a) * D2, 1.66)
 for name, sets, az in [("face_rig_neutral", [], 0.0), ("face_rig_smile", [(M, "smile", 1.0)], 0.0), ("face_rig_laugh", [(P, "laugh", 1.0)], 0.0),
                        ("face_rig_surprise", [(P, "surprise", 1.0)], -18.0), ("face_rig_angry", [(P, "angry", 1.0)], 18.0),
-                       ("face_rig_wink_smirk", [(E, "blink.R", 1.0), (M, "smirk.L", 0.85), (B, "raise.R", 0.7)], 0.0)]:
+                       ("face_rig_wink_smirk", WINK_SMIRK, 0.0)]:
     clear(); apply(sets)
     aim(orbit2(az), (0.0, -0.02, 1.635))
     sc.render.resolution_x = 760; sc.render.resolution_y = 860

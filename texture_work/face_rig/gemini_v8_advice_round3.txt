@@ -1,0 +1,19 @@
+Gemini round 3 (after first v9 build), 2026-12-25
+Inputs: consult_v9_smile.jpg (target | Nano Banana edit | our v9 10_smile), consult_v8_faces.jpg (v9 faces)
+
+SMILE
+Verdict & Score: Creepiness is mostly reduced, though still stiff; 5/10 vs. the Nano Banana target.
+Remaining diffs: Flat upper/lower lip arc, missing nasolabial fold indentation, slightly lower corner lift, less cheek-apple tuck.
+Tweaks:
+- 10_smile: mouthSmile_L/R 0.62/0.65 -> 0.78/0.82, cheekSquint 0.55 -> 0.72, mouthDimple 0.35 -> 0.48, lipPress 0.22 -> 0.14; add corner lift +1.5 mm up, nasolabial fold -1.2 mm in, cheek apple +1.0 mm out.
+- 31: mouthSmile_L/R 0.55/0.58 -> 0.68/0.70, cheekSquint 0.45 -> 0.58.
+- 34: mouthSmile_L/R 0.82/0.85 -> 0.92/0.95, mouthUpperUp 0.28 -> 0.36.
+
+LAUGH / SURPRISE / WINK+SMIRK
+- 26_laugh (PASS-ish): jawOpen 0.50 -> 0.58, cheekSquint 0.78 -> 0.88.
+- 27_surprise (PASS): eyeWide 0.80 -> 0.90, mouthPucker 0.43 -> 0.32.
+- 32_mix_wink_smirk (FAIL-ish): smirk.L 0.75 -> 0.88, cheekSquint_L/R 0.70/0.40 -> 0.82/0.52.
+
+OLD PROCEDURAL HAIR
+Biggest first gain: Shape (layered fringe break-up and crown contour).
+Numbers: Fringe length 7.5-9.0 cm, crown lift +2.0 cm; stops #2E1E2B (roots) -> #6E4B68 (mid) -> #9A7491 (tips).
